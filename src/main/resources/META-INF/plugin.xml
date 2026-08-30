@@ -1,0 +1,76 @@
+<!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
+<idea-plugin>
+    <!-- Unique identifier of the plugin. It should be FQN. It cannot be changed between the plugin versions. -->
+    <id>com.oliveryasuna.jacoco-coverage</id>
+
+    <!-- Public plugin name should be written in Title Case.
+     Guidelines: https://plugins.jetbrains.com/docs/marketplace/best-practices-for-listing.html#plugin-name -->
+    <name>JaCoCo Coverage Watch</name>
+
+    <!-- A displayed Vendor name or Organization ID displayed on the Plugins Page. -->
+    <vendor url="https://github.com/oliveryasuna">Oliver Yasuna</vendor>
+
+    <!-- Description of the plugin displayed on the Plugin Page and IDE Plugin Manager.
+         Guidelines: https://plugins.jetbrains.com/docs/marketplace/best-practices-for-listing.html#plugin-description -->
+    <description><![CDATA[
+        Watches your project's JaCoCo execution data files and reloads code coverage whenever one of them changes.<br>
+        <br>
+        Run your tests from a terminal, a Gradle or Maven task, or a run configuration; when
+        <code>build/jacoco/*.exec</code> is rewritten, the editor gutters, the Project view and the Coverage tool
+        window update on their own. No <em>Run with Coverage</em>, no manual <em>Show Coverage Data</em>.<br>
+        <br>
+        <ul>
+            <li>Configurable glob patterns, so multi module builds and Android <code>.ec</code> reports work too.</li>
+            <li>Several matched reports are merged into a single coverage view.</li>
+            <li>Changes are debounced and partially written reports are skipped, so a reload never reads a half
+                finished file.</li>
+            <li>Falls back to periodic re-scanning for <code>build/</code> directories that are excluded from the
+                project, where file system events are not delivered.</li>
+        </ul>
+        Configure it in <b>Settings | Tools | JaCoCo Coverage Watch</b>.
+        ]]></description>
+
+    <!-- Product and plugin compatibility requirements.
+         Read more: https://plugins.jetbrains.com/docs/intellij/plugin-compatibility.html -->
+    <depends>com.intellij.modules.platform</depends>
+    <!-- JaCoCoCoverageRunner and JavaCoverageEngine live in the bundled Code Coverage for Java plugin. -->
+    <depends>com.intellij.java</depends>
+    <depends>Coverage</depends>
+
+    <resource-bundle>messages.JacocoCoverageBundle</resource-bundle>
+
+    <!-- Extensions defined by the plugin.
+         Read more: https://plugins.jetbrains.com/docs/intellij/plugin-extension-points.html -->
+    <extensions defaultExtensionNs="com.intellij">
+        <postStartupActivity implementation="com.oliveryasuna.jacococoverage.watch.JacocoWatchStartupActivity"/>
+
+        <projectConfigurable parentId="tools"
+                             id="com.oliveryasuna.jacococoverage.settings"
+                             instance="com.oliveryasuna.jacococoverage.settings.JacocoWatchConfigurable"
+                             bundle="messages.JacocoCoverageBundle"
+                             key="settings.display.name"
+                             nonDefaultProject="true"/>
+
+        <notificationGroup id="JaCoCo Coverage Watch"
+                           displayType="BALLOON"
+                           bundle="messages.JacocoCoverageBundle"
+                           key="notification.group.name"/>
+    </extensions>
+
+    <actions>
+        <group id="JacocoCoverage.ToolsGroup" text="JaCoCo Coverage" popup="true">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+
+            <action id="JacocoCoverage.ToggleWatch"
+                    class="com.oliveryasuna.jacococoverage.actions.ToggleJacocoWatchAction"
+                    text="Watch Execution Data Files"
+                    description="Reload code coverage automatically whenever a JaCoCo execution data file changes"/>
+
+            <action id="JacocoCoverage.ReloadNow"
+                    class="com.oliveryasuna.jacococoverage.actions.ReloadJacocoCoverageAction"
+                    text="Reload Coverage Now"
+                    description="Reload code coverage from the matching JaCoCo execution data files"/>
+        </group>
+    </actions>
+
+</idea-plugin>
