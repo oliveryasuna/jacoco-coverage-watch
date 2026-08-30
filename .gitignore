@@ -1,4 +1,7 @@
 .gradle
 .idea
 .intellijPlatform
+.kotlin
+*.iml
 build
+/.kotlin/

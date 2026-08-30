@@ -26,6 +26,30 @@ dependencies {
     }
 }
 
+intellijPlatform {
+    pluginConfiguration {
+        ideaVersion {
+            sinceBuild = "253"
+
+            // Left open on purpose. The plugin only uses public, stable coverage API, so pinning an upper
+            // bound would just force a release every time IntelliJ ships a new branch.
+            untilBuild = provider { null }
+        }
+    }
+
+    // Marketplace signing. Absent environment variables are fine until signPlugin actually runs.
+    // See https://plugins.jetbrains.com/docs/intellij/plugin-signing.html
+    signing {
+        certificateChain = providers.environmentVariable("CERTIFICATE_CHAIN")
+        privateKey = providers.environmentVariable("PRIVATE_KEY")
+        password = providers.environmentVariable("PRIVATE_KEY_PASSWORD")
+    }
+
+    publishing {
+        token = providers.environmentVariable("PUBLISH_TOKEN")
+    }
+}
+
 tasks.test {
     useJUnit()
 }

@@ -13,6 +13,28 @@ coverage from whenever you last opened that dialog.
 This plugin closes that loop. Run your tests however you like; when `build/jacoco/*.exec` is rewritten, the
 editor gutters, the Project view percentages and the Coverage tool window update on their own.
 
+## Disclosure
+
+**This plugin was almost entirely AI generated.** The implementation, the tests and this README were written
+by Claude (Anthropic) in an interactive session; my role was direction, review and testing.
+
+Some context so you can weigh that appropriately:
+
+- The IntelliJ Platform APIs it uses were verified against the `intellij-community` sources for the 2025.3
+  branch rather than recalled, because a plausible looking guess in this area is genuinely dangerous. One
+  example: `CoverageDataManager.removeCoverageSuite` deletes the `.exec` file from disk, so reaching for the
+  obviously named method would have quietly destroyed coverage reports on every reload. The plugin uses
+  `unregisterCoverageSuite` instead.
+- There are 47 tests. Most are plain unit tests over pattern handling, file scanning, snapshot comparison,
+  the header check and the notification policy, which is why they run in seconds. A headless IDE test covers
+  the integration assumptions that unit tests cannot reach: that the `jacoco` runner id still resolves, that
+  the notification group matches the descriptor, that the services instantiate, and that the settings panel
+  builds.
+- What remains lightly tested is the last step, an actual reload of a real report into a real IDE. If
+  something misbehaves, look there first.
+
+Bug reports are welcome. Read the code before trusting it with anything you care about.
+
 ## How it works
 
 ```
@@ -168,6 +190,9 @@ watcher exists.
 | `./gradlew buildPlugin` | Produce the installable ZIP in `build/distributions` |
 
 The `.run` directory contains equivalent Run/Debug configurations.
+
+Note that `verifyPlugin` does not reuse the IDE you compile against. It downloads and extracts a separate IDE
+per verification target, so budget roughly 6 GB of free disk beyond the usual build.
 
 ### A trap worth knowing about
 
