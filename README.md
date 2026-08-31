@@ -205,6 +205,26 @@ The `.run` directory contains equivalent Run/Debug configurations.
 Note that `verifyPlugin` does not reuse the IDE you compile against. It downloads and extracts a separate IDE
 per verification target, so budget roughly 6 GB of free disk beyond the usual build.
 
+### Signing and publishing
+
+Signing inputs come from environment variables, so nothing secret lives in the repository. Point them at
+files:
+
+```bash
+export CERTIFICATE_CHAIN_FILE=/path/to/chain.crt
+export PRIVATE_KEY_FILE=/path/to/private.pem
+export PRIVATE_KEY_PASSWORD='...'          # only if the key is encrypted
+
+./gradlew signPlugin verifyPluginSignature
+```
+
+`CERTIFICATE_CHAIN` and `PRIVATE_KEY`, holding the PEM text itself, work as a fallback for CI systems whose
+secrets are strings. Prefer the file form where you can: `verifyPluginSignature` is broken with the content
+form in IntelliJ Platform Gradle Plugin 2.18.1, which appends the certificate text as a stray argument that
+the Marketplace ZIP Signer rejects. Signing and publishing are unaffected either way.
+
+`signPlugin` is skipped when neither form is configured, so an unsigned local build needs no setup at all.
+
 ### A trap worth knowing about
 
 Kotlin block comments nest. A KDoc line containing a glob such as the default pattern opens a nested comment
