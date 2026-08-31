@@ -122,9 +122,20 @@ climb out of the project directory are ignored rather than repaired.
 
 ## Requirements
 
-The plugin depends on the bundled **Code Coverage for Java** plugin (id `Coverage`), which provides
-`JaCoCoCoverageRunner`, and therefore on the Java plugin. Both ship with IntelliJ IDEA; the plugin will not
-load in IDEs that lack them.
+The plugin declares two hard dependencies in `plugin.xml`:
+
+| Dependency | Why |
+|---|---|
+| `Coverage` | The bundled Code Coverage for Java plugin, which registers `JaCoCoCoverageRunner` |
+| `com.intellij.java` | Required in turn by the `Coverage` plugin |
+
+That makes **IntelliJ IDEA**, Community or Ultimate, the supported product. The plugin will not install in
+IDEs that do not bundle both, which rules out PyCharm, WebStorm, GoLand, PhpStorm, RubyMine, CLion, Rider and
+DataGrip. Android Studio ships the same two plugins and so should work, but that is untested and not claimed.
+
+JetBrains Marketplace derives the compatible-products list on a plugin's page from exactly these `<depends>`
+entries plus `<idea-version>`, so there is nothing further to declare. `verifyPlugin` is configured to match,
+checking IntelliJ IDEA release builds from 253 onward and nothing else.
 
 ## Design
 

@@ -1,0 +1,11 @@
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!--
+      A coverage ring that doubles as a reload arrow: the green arc is covered code, the red arc is
+      uncovered, and the sweep closes through an arrowhead across the gap.
+    -->
+    <path d="M27.72 10.81 A12 12 0 1 1 9.61 26.00"
+          stroke="#499C54" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M9.61 26.00 A12 12 0 0 1 15.50 8.87"
+          stroke="#C75450" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M22.95 6.43 L17.68 12.87 L14.90 4.31 Z" fill="#C75450"/>
+</svg>

@@ -1,4 +1,6 @@
+import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+import org.jetbrains.intellij.platform.gradle.models.ProductRelease
 
 plugins {
     id("org.jetbrains.kotlin.jvm")
@@ -34,6 +36,19 @@ intellijPlatform {
             // Left open on purpose. The plugin only uses public, stable coverage API, so pinning an upper
             // bound would just force a release every time IntelliJ ships a new branch.
             untilBuild = provider { null }
+        }
+    }
+
+    pluginVerification {
+        ides {
+            // The plugin needs the bundled Java and Coverage plugins, so IntelliJ IDEA is the only product
+            // family worth verifying against. Marketplace derives the listed compatible products from the
+            // <depends> entries in plugin.xml, so this keeps verification honest about the same set.
+            select {
+                types = listOf(IntelliJPlatformType.IntellijIdea)
+                channels = listOf(ProductRelease.Channel.RELEASE)
+                sinceBuild = "253"
+            }
         }
     }
 
