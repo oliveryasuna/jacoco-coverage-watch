@@ -1,6 +1,5 @@
 package com.oliveryasuna.jacococoverage
 
-import com.intellij.coverage.CoverageRunner
 import com.intellij.notification.NotificationGroupManager
 import com.intellij.openapi.options.Configurable
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
@@ -31,15 +30,14 @@ class JacocoCoveragePlatformTest : BasePlatformTestCase() {
         JacocoWatchSettings.getInstance(project).loadState(JacocoWatchState())
     }
 
-    fun testJacocoRunnerIsRegisteredUnderTheExpectedId() {
-        val runner = CoverageRunner.getInstanceById(ExternalJacocoSuiteFactory.JACOCO_RUNNER_ID)
+    fun testTheFactoryResolvesTheJacocoRunner() {
+        // Goes through the factory rather than the platform directly, so this covers the lookup the plugin
+        // actually performs. The identity assertions catch the runner being swapped for a different one.
+        val runner = ExternalJacocoSuiteFactory(project).runner()
 
-        assertNotNull(
-            "The bundled Coverage plugin should register a runner with id " +
-                "'${ExternalJacocoSuiteFactory.JACOCO_RUNNER_ID}'",
-            runner,
-        )
-        assertEquals("exec", runner!!.dataFileExtension)
+        assertNotNull("The bundled Coverage plugin should register the JaCoCo runner", runner)
+        assertEquals(ExternalJacocoSuiteFactory.JACOCO_RUNNER_ID, runner!!.id)
+        assertEquals("exec", runner.dataFileExtension)
     }
 
     fun testNotificationGroupMatchesThePluginDescriptor() {

@@ -3,6 +3,7 @@ package com.oliveryasuna.jacococoverage.coverage
 import com.intellij.coverage.CoverageDataManager
 import com.intellij.coverage.CoverageRunner
 import com.intellij.coverage.CoverageSuite
+import com.intellij.coverage.JaCoCoCoverageRunner
 import com.intellij.openapi.project.Project
 import java.io.File
 
@@ -39,10 +40,22 @@ interface CoverageSuiteFactory {
  */
 class ExternalJacocoSuiteFactory(private val project: Project) : CoverageSuiteFactory {
 
-    override fun runner(): CoverageRunner? = CoverageRunner.getInstanceById(JACOCO_RUNNER_ID)
+    /**
+     * Resolves the runner by type rather than by id.
+     *
+     * [CoverageRunner.getInstanceById] looks like the natural fit, but it is annotated `@ApiStatus.Internal`,
+     * which the JetBrains plugin verifier rejects. The typed lookup is public API, and the hard dependency on
+     * the `Coverage` plugin that it introduces is one this plugin already declares in `plugin.xml`.
+     */
+    override fun runner(): CoverageRunner? = CoverageRunner.getInstance(JaCoCoCoverageRunner::class.java)
 
     override fun createSuites(runner: CoverageRunner, files: List<File>): List<CoverageSuite> {
         val manager = CoverageDataManager.getInstance(project)
+
+        // The java.io.File overload, deliberately. 2026.2 added a java.nio.file.Path overload and deprecated
+        // this one, but the Path overload does not exist in 2025.3, which is this plugin's sinceBuild. Calling
+        // it would be a NoSuchMethodError on every IDE older than 2026.2. Deprecated-but-present beats absent,
+        // so this stays until sinceBuild moves past 262.
         return files.mapNotNull { manager.addExternalCoverageSuite(it, runner) }
     }
 
@@ -53,7 +66,11 @@ class ExternalJacocoSuiteFactory(private val project: Project) : CoverageSuiteFa
 
     companion object {
 
-        /** The id declared by `com.intellij.coverage.JaCoCoCoverageRunner`. */
+        /**
+         * The id declared by [JaCoCoCoverageRunner].
+         *
+         * Not used to look the runner up, only to assert in tests that the runner resolved is the expected one.
+         */
         const val JACOCO_RUNNER_ID: String = "jacoco"
     }
 }

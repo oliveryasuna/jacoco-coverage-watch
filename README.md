@@ -205,6 +205,14 @@ The `.run` directory contains equivalent Run/Debug configurations.
 Note that `verifyPlugin` does not reuse the IDE you compile against. It downloads and extracts a separate IDE
 per verification target, so budget roughly 6 GB of free disk beyond the usual build.
 
+Version 1.0.0 verifies as **Compatible** against IntelliJ IDEA 2025.3, 2026.1 and 2026.2, and the verifier
+reports it as eligible for dynamic loading, meaning it can be enabled and disabled without restarting the IDE.
+
+One deprecation warning is expected on 2026.2 and is deliberate. That release added
+`CoverageDataManager.addExternalCoverageSuite(Path, CoverageRunner)` and deprecated the `File` overload, but
+the `Path` overload does not exist in 2025.3, this plugin's `sinceBuild`. Calling it would be a
+`NoSuchMethodError` on every older IDE, so the `File` call stays until `sinceBuild` moves past 262.
+
 ### Signing and publishing
 
 Signing inputs come from environment variables, so nothing secret lives in the repository. Point them at
