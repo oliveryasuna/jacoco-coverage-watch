@@ -77,6 +77,16 @@ class GlobExecFileLocator(
 
         const val DEFAULT_MAX_DEPTH: Int = 16
 
-        val DEFAULT_PRUNED_DIRECTORY_NAMES: Set<String> = setOf(".git", ".hg", ".svn", ".idea", "node_modules")
+        /**
+         * Directory names never worth descending into when looking for reports.
+         *
+         * The version control and tooling dirs are pruned because they never hold JaCoCo output. `tmp` and
+         * `.gradle-test-kit` are pruned because they do: Gradle TestKit runs each functional test in a nested
+         * build under `build/tmp/<task>/work/.gradle-test-kit/…`, and that inner build writes its own
+         * `<task>.exec` under a nested `build/jacoco`. A recursive globstar pattern ending in `build/jacoco`
+         * would otherwise match both the real report and this phantom copy, since both paths end the same way.
+         */
+        val DEFAULT_PRUNED_DIRECTORY_NAMES: Set<String> =
+            setOf(".git", ".hg", ".svn", ".idea", "node_modules", "tmp", ".gradle-test-kit")
     }
 }

@@ -40,6 +40,13 @@ class JacocoWatchSettings(private val project: Project) : PersistentStateCompone
             state.patterns = value.map(String::trim).filter(String::isNotEmpty).toMutableList()
         }
 
+    /** Directory names pruned from the file walk, with blank entries dropped. */
+    var excludedDirectoryNames: List<String>
+        get() = state.excludedDirectoryNames.filter(String::isNotBlank)
+        set(value) {
+            state.excludedDirectoryNames = value.map(String::trim).filter(String::isNotEmpty).toMutableList()
+        }
+
     var debounceMillis: Int
         get() = clampDebounce(state.debounceMillis)
         set(value) {

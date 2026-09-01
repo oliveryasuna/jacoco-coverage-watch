@@ -29,8 +29,6 @@ class JacocoExecWatcher(
 
     private val sessionLock = Any()
 
-    private val locator: ExecFileLocator = GlobExecFileLocator()
-
     private val validator: ExecFileValidator = JacocoExecFileValidator()
 
     private val executor: ReloadExecutor = EdtReloadExecutor(project)
@@ -125,12 +123,21 @@ class JacocoExecWatcher(
         ReloadCoordinator(
             scope = scope,
             coroutineScope = coroutineScope,
-            locator = locator,
+            locator = newLocator(),
             validator = validator,
             policy = policy,
             executor = executor,
             onResult = { result, trigger -> report(result, trigger, policy) },
         )
+
+    /**
+     * Builds the locator from the currently configured exclusions.
+     *
+     * Rebuilt per coordinator rather than cached so an edit to the excluded directories takes effect on the
+     * next watch restart, the same way pattern and timing changes already do.
+     */
+    private fun newLocator(): ExecFileLocator =
+        GlobExecFileLocator(prunedDirectoryNames = JacocoWatchSettings.getInstance(project).excludedDirectoryNames.toSet())
 
     private fun report(result: CoverageReloadResult, trigger: ReloadTrigger, policy: ReloadPolicy? = null) {
         val notifyOnSuccess = policy?.shouldNotify(trigger) ?: trigger.userInitiated

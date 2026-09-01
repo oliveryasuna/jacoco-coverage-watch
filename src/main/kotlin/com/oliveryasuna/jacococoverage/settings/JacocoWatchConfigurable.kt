@@ -6,6 +6,7 @@ import com.intellij.openapi.ui.DialogPanel
 import com.intellij.ui.dsl.builder.AlignX
 import com.intellij.ui.dsl.builder.bindIntText
 import com.intellij.ui.dsl.builder.bindSelected
+import com.intellij.ui.dsl.builder.RowLayout
 import com.intellij.ui.dsl.builder.bindText
 import com.intellij.ui.dsl.builder.panel
 import com.intellij.ui.dsl.builder.rows
@@ -31,6 +32,13 @@ class JacocoWatchConfigurable(private val project: Project) :
             settings.patterns = value.lines()
         }
 
+    /** The excluded directory names as the text area sees them: one name per line. */
+    private var excludedDirectoriesText: String
+        get() = settings.excludedDirectoryNames.joinToString(System.lineSeparator())
+        set(value) {
+            settings.excludedDirectoryNames = value.lines()
+        }
+
     override fun createPanel(): DialogPanel = panel {
         row {
             checkBox(JacocoCoverageBundle.message("settings.enabled"))
@@ -46,6 +54,14 @@ class JacocoWatchConfigurable(private val project: Project) :
                     .align(AlignX.FILL)
                     .comment(JacocoCoverageBundle.message("settings.patterns.comment"))
             }
+
+            row(JacocoCoverageBundle.message("settings.excluded.directories")) {
+                textArea()
+                    .bindText(::excludedDirectoriesText)
+                    .rows(EXCLUDED_AREA_ROWS)
+                    .align(AlignX.FILL)
+                    .comment(JacocoCoverageBundle.message("settings.excluded.directories.comment"))
+            }.layout(RowLayout.LABEL_ALIGNED)
         }
 
         group(JacocoCoverageBundle.message("settings.group.behavior")) {
@@ -82,5 +98,7 @@ class JacocoWatchConfigurable(private val project: Project) :
     private companion object {
 
         const val PATTERN_AREA_ROWS: Int = 4
+
+        const val EXCLUDED_AREA_ROWS: Int = 3
     }
 }

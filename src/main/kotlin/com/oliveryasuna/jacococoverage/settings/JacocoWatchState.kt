@@ -1,6 +1,7 @@
 package com.oliveryasuna.jacococoverage.settings
 
 import com.intellij.util.xmlb.annotations.XCollection
+import com.oliveryasuna.jacococoverage.watch.GlobExecFileLocator
 
 /**
  * Serialized state of [JacocoWatchSettings].
@@ -19,6 +20,17 @@ class JacocoWatchState {
      */
     @get:XCollection(style = XCollection.Style.v2, elementName = "pattern", valueAttributeName = "value")
     var patterns: MutableList<String> = mutableListOf(DEFAULT_PATTERN)
+
+    /**
+     * Directory names the file walk never descends into, matched by their final segment anywhere in the tree.
+     *
+     * Defaults to [GlobExecFileLocator.DEFAULT_PRUNED_DIRECTORY_NAMES], which keeps the walk out of version
+     * control metadata and, crucially, out of the Gradle TestKit sandbox under `build/tmp`, whose nested build
+     * writes a phantom `.exec` that a recursive pattern would otherwise match alongside the real report.
+     */
+    @get:XCollection(style = XCollection.Style.v2, elementName = "directory", valueAttributeName = "value")
+    var excludedDirectoryNames: MutableList<String> =
+        GlobExecFileLocator.DEFAULT_PRUNED_DIRECTORY_NAMES.toMutableList()
 
     /**
      * How long to wait after the last observed change before reloading.

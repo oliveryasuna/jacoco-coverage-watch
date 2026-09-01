@@ -68,6 +68,31 @@ class ExecFileLocatorTest {
     }
 
     @Test
+    fun theTestKitSandboxIsPrunedByDefault() {
+        // The phantom report Gradle TestKit writes for its nested build, next to the real one.
+        write("app/build/tmp/functionalTest/work/.gradle-test-kit/test-kit-daemon/9.0/build/jacoco/functionalTest.exec")
+        write("app/build/jacoco/functionalTest.exec")
+
+        assertEquals(
+            listOf(base.resolve("app/build/jacoco/functionalTest.exec")),
+            locator.locate(scopeFor("**/build/jacoco/*.exec")),
+        )
+    }
+
+    @Test
+    fun exclusionsAreConfigurable() {
+        write("skip-me/build/jacoco/test.exec")
+        write("app/build/jacoco/test.exec")
+
+        val custom = GlobExecFileLocator(prunedDirectoryNames = setOf("skip-me"))
+
+        assertEquals(
+            listOf(base.resolve("app/build/jacoco/test.exec")),
+            custom.locate(scopeFor("**/build/jacoco/*.exec")),
+        )
+    }
+
+    @Test
     fun traversalStopsAtTheDepthLimit() {
         write("a/b/c/report.exec")
 
